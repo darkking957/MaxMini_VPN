@@ -39,6 +39,22 @@ export function registerIpc(
 ): void {
   const send = (channel: string, payload: unknown) => getWindow()?.webContents.send(channel, payload)
 
+  /**
+   * Settings that are compiled into the generated sing-box config and thus
+   * require a full core restart to take effect while connected (they cannot be
+   * hot-patched over the clash-api the way `mode` can).
+   */
+  const REBUILD_KEYS: (keyof AppSettings)[] = [
+    'tunEnabled',
+    'mixedPort',
+    'controllerPort',
+    'allowLan',
+    'remoteDns',
+    'directDns',
+    'testUrl',
+    'logLevel'
+  ]
+
   // ---- core lifecycle ---------------------------------------------------
   const applySystemProxy = async (on: boolean) => {
     try {
@@ -101,9 +117,29 @@ export function registerIpc(
     const next = store.setSettings(patch)
     const running = core.getStatus().running
     if (running) {
-      if (patch.mode && patch.mode !== before.mode) await core.setMode(next.mode)
-      if (patch.systemProxy !== undefined && patch.systemProxy !== before.systemProxy) {
-        await applySystemProxy(next.systemProxy && !next.tunEnabled)
+      // These settings are baked into the generated sing-box config (the TUN
+      // inbound, listen port, LAN exposure, DNS servers, log level…). Unlike
+      // `mode`, they cannot be hot-patched over the clash-api — the core must be
+      // rebuilt and restarted for them to take effect. Flipping the TUN switch
+      // while connected used to silently do nothing for this reason.
+      const needsRebuild = REBUILD_KEYS.some((k) => patch[k] !== undefined && patch[k] !== before[k])
+      if (needsRebuild) {
+        const status = await core.start(
+          store.activeNodes(),
+          next,
+          store.selectedNodeTag,
+          store.customRules,
+          store.appRules
+        )
+        // System proxy and TUN are mutually exclusive: TUN captures everything
+        // at the adapter level, so the OS proxy is reconciled to off whenever
+        // TUN is active (and restored when it is turned back off).
+        await applySystemProxy(status.running && next.systemProxy && !next.tunEnabled)
+      } else {
+        if (patch.mode && patch.mode !== before.mode) await core.setMode(next.mode)
+        if (patch.systemProxy !== undefined && patch.systemProxy !== before.systemProxy) {
+          await applySystemProxy(next.systemProxy && !next.tunEnabled)
+        }
       }
     }
     // Re-arm the auto-update scheduler when its switch/interval changed.
