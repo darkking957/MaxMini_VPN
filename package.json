@@ -1,0 +1,59 @@
+{
+  "name": "maxmini-vpn",
+  "version": "0.1.0",
+  "description": "MaxMini VPN — a minimalist, efficient PC VPN client powered by sing-box",
+  "author": "MaxMini",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/darkking957/MaxMini_VPN.git"
+  },
+  "homepage": "https://github.com/darkking957/MaxMini_VPN#readme",
+  "bugs": {
+    "url": "https://github.com/darkking957/MaxMini_VPN/issues"
+  },
+  "main": "out/main/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "build": "electron-vite build",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "fetch-core": "node scripts/fetch-core.mjs",
+    "gen-icons": "node scripts/gen-icons.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prebuild:win": "node scripts/fetch-core.mjs --platform win32 --arch x64",
+    "build:win": "electron-vite build && electron-builder --win",
+    "prebuild:linux": "node scripts/fetch-core.mjs --platform linux",
+    "build:linux": "electron-vite build && electron-builder --linux",
+    "prebuild:mac": "node scripts/fetch-core.mjs --platform darwin",
+    "build:mac": "electron-vite build && electron-builder --mac"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9",
+    "js-yaml": "^4.1.0",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4",
+    "undici": "^6.27.0",
+    "zustand": "^4.5.5"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.14.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3",
+    "electron-vite": "^2.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.5.3",
+    "vite": "^5.3.4",
+    "vitest": "^2.1.9"
+  }
+}

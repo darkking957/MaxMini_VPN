@@ -1,0 +1,47 @@
+appId: com.maxmini.vpn
+productName: MaxMini VPN
+directories:
+  output: release
+  buildResources: build
+# Auto-update feed (P3-2). electron-updater reads this to generate app-update.yml
+# and *-latest.yml release metadata, pointing at github.com/darkking957/MaxMini_VPN.
+# `npx electron-builder --publish always` (with GH_TOKEN set) uploads releases.
+publish:
+  provider: github
+  owner: darkking957
+  repo: MaxMini_VPN
+  releaseType: release
+files:
+  - out/**/*
+  - package.json
+extraResources:
+  - from: resources/bin
+    to: bin
+    filter:
+      - "**/*"
+  - from: resources/tray
+    to: tray
+    filter:
+      - "**/*"
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  requestedExecutionLevel: asInvoker
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  createDesktopShortcut: true
+linux:
+  target:
+    - AppImage
+  category: Network
+  icon: build/icon.png
+mac:
+  target:
+    - dmg
+  category: public.app-category.utilities
+  icon: build/icon.icns
