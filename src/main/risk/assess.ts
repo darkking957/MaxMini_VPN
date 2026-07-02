@@ -157,27 +157,43 @@ function selectProvider(s: AppSettings): RiskProvider {
 // Scoring
 // ---------------------------------------------------------------------------
 
+/**
+ * Turn the provider flags (+ optional fraud score) into an IP-purity risk
+ * score (0 = clean → 100 = dirty).
+ *
+ * Design (recalibrated): the score models the IP's *reputation* — how likely a
+ * service is to captcha / block it — NOT merely whether it lives in a
+ * datacenter. Every self-hosted proxy node is a datacenter IP, so treating
+ * `hosting` as a heavy penalty (the old +35 / floor-45) mislabelled virtually
+ * every working node as medium/high risk. Here the dominant signals are the
+ * ones that actually get an IP flagged: a known proxy/VPN/Tor listing, or the
+ * provider's own fraud score. Plain datacenter residency is a mild, largely
+ * informational factor; a mobile/residential IP is treated as clean.
+ */
 function scoreFrom(
   flags: RiskResult['flags'],
   fraudScore?: number
 ): { score: number; level: RiskResult['level'] } {
   let score: number
   if (typeof fraudScore === 'number') {
-    // Trust the provider's fraud score, but never rate obvious tor/hosting low.
+    // The provider's fraud score is authoritative for purity. Only enforce
+    // gentle floors for definitively abusable exit types — a plain datacenter
+    // IP (expected for a VPS node) gets NO floor.
     score = fraudScore
-    if (flags.tor) score = Math.max(score, 90)
-    if (flags.proxy) score = Math.max(score, 60)
-    if (flags.hosting) score = Math.max(score, 45)
+    if (flags.tor) score = Math.max(score, 85)
+    else if (flags.proxy || flags.vpn) score = Math.max(score, 50)
   } else {
-    score = 5 // baseline
-    if (flags.tor) score += 70
-    if (flags.proxy) score += 40
-    if (flags.hosting) score += 35
-    if (flags.vpn) score += 20
-    if (flags.mobile) score -= 10 // residential mobile IPs are typically cleaner
+    // ip-api heuristic (no numeric fraud score): weight the reputation signal
+    // (listed as proxy / VPN / Tor) far above mere datacenter residency.
+    score = 8 // clean residential baseline
+    const listed = flags.proxy || flags.vpn
+    if (flags.tor) score += 80
+    else if (listed) score += 48 // in a proxy/VPN database → captcha-prone
+    if (flags.hosting) score += listed ? 10 : 22 // datacenter: mild on its own
+    if (flags.mobile) score = Math.min(score, 15) // mobile/residential → clean
   }
   score = Math.max(0, Math.min(100, Math.round(score)))
-  const level: RiskResult['level'] = score >= 60 ? 'high' : score >= 30 ? 'medium' : 'low'
+  const level: RiskResult['level'] = score >= 65 ? 'high' : score >= 35 ? 'medium' : 'low'
   return { score, level }
 }
 

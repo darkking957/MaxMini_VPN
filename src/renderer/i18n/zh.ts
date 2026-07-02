@@ -186,6 +186,11 @@ export const zh = {
   'logs.openDir': '打开目录',
   'logs.filter': '过滤日志…',
   'logs.empty': '暂无日志',
+  'logs.copy': '复制',
+  'logs.copied': '已复制 {count} 行日志',
+  'logs.clear': '清空',
+  'logs.cleared': '日志已清空',
+  'logs.levelAll': '全部',
 
   // ---- settings ----
   'settings.title': '设置',

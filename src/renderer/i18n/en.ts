@@ -185,6 +185,11 @@ export const en: typeof zh = {
   'logs.openDir': 'Open folder',
   'logs.filter': 'Filter logs…',
   'logs.empty': 'No logs yet',
+  'logs.copy': 'Copy',
+  'logs.copied': 'Copied {count} log lines',
+  'logs.clear': 'Clear',
+  'logs.cleared': 'Logs cleared',
+  'logs.levelAll': 'All',
 
   // ---- settings ----
   'settings.title': 'Settings',

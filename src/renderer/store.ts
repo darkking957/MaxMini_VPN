@@ -42,6 +42,7 @@ interface AppState {
   toast: (kind: 'ok' | 'err', message: string) => void
   dismissToast: (id: number) => void
   setBusy: (b: boolean) => void
+  clearLogs: () => void
 }
 
 const HISTORY_LEN = 60
@@ -125,5 +126,7 @@ export const useApp = create<AppState>((set, get) => ({
 
   dismissToast: (id) => set((st) => ({ toasts: st.toasts.filter((t) => t.id !== id) })),
 
-  setBusy: (b) => set({ busy: b })
+  setBusy: (b) => set({ busy: b }),
+
+  clearLogs: () => set({ logs: [] })
 }))

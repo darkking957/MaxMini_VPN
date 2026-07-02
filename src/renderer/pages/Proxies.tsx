@@ -138,6 +138,7 @@ export function Proxies(): JSX.Element {
   }, [merged, query, sort, onlyAvailable, onlyLowRisk, onlyFav, activeProfileId, t])
 
   const total = merged.length
+  const selectedNode = status.running ? merged.find((n) => n.name === status.selected) : undefined
 
   return (
     <div>
@@ -163,6 +164,29 @@ export function Proxies(): JSX.Element {
           </button>
         </div>
       </div>
+
+      {selectedNode && (
+        <div className="current-node">
+          <span className="cn-flag">{flagEmoji(selectedNode.risk?.countryCode)}</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="cn-name">{selectedNode.name}</div>
+            <div className="cn-sub mono selectable">
+              {selectedNode.server}:{selectedNode.port}
+              {selectedNode.risk?.org ? ` · ${selectedNode.risk.org}` : ''}
+            </div>
+          </div>
+          <span className={`lat ${latClass(selectedNode.latency)}`}>
+            {latText(selectedNode.latency, t('proxies.timeout'))}
+          </span>
+          {selectedNode.risk && (
+            <span className={`badge ${selectedNode.risk.level}`}>
+              {t('proxies.riskBadge', {
+                score: selectedNode.risk.level === 'unknown' ? '?' : selectedNode.risk.score
+              })}
+            </span>
+          )}
+        </div>
+      )}
 
       <input
         className="field"
@@ -216,9 +240,9 @@ export function Proxies(): JSX.Element {
                   <span className="badge unknown">{t('proxies.groupCount', { count: g.nodes.length })}</span>
                 </div>
                 {open && (
-                  <div style={{ display: 'grid', gap: 8 }}>
+                  <div className="node-grid">
                     {g.nodes.map((n) => (
-                      <NodeRow
+                      <NodeCard
                         key={`${n.profileId}:${n.id}`}
                         node={n}
                         active={n.name === status.selected}
@@ -264,7 +288,8 @@ export function Proxies(): JSX.Element {
   )
 }
 
-function NodeRow({
+/** Compact node card (Clash-Party-style grid cell): click to switch. */
+function NodeCard({
   node: n,
   active,
   onSelect,
@@ -278,53 +303,48 @@ function NodeRow({
   onDetail: (n: ProxyNode) => void
 }): JSX.Element {
   const t = useT()
+  const level = n.risk?.level ?? 'unknown'
   return (
     <div
-      className="card"
+      className={`node-card ${active ? 'active' : ''}`}
       onClick={() => onSelect(n)}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: '12px 14px',
-        cursor: 'pointer',
-        borderColor: active ? 'var(--navy)' : 'var(--line)',
-        background: active ? 'var(--navy-soft)' : 'var(--card)'
-      }}
+      title={`${n.name}\n${n.server}:${n.port}`}
     >
-      <button className={`icon-btn ${n.favorite ? 'active' : ''}`} onClick={(e) => onFav(n, e)}>
-        <IconStar size={16} style={n.favorite ? { fill: 'var(--coral)' } : undefined} />
-      </button>
-      <span style={{ fontSize: 18 }}>{flagEmoji(n.risk?.countryCode)}</span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {n.name}
-        </div>
-        <div className="muted mono" style={{ fontSize: 11.5, marginTop: 3 }}>
-          {n.server}:{n.port}
-          {n.risk?.org ? ` · ${n.risk.org}` : ''}
+      <span className="nc-flag">{flagEmoji(n.risk?.countryCode)}</span>
+      <div className="nc-body">
+        <div className="nc-name">{n.name}</div>
+        <div className="nc-meta">
+          <span className="badge unknown" style={{ padding: '1px 6px', fontSize: 10 }}>
+            {protoLabel(n.type)}
+          </span>
+          {n.risk && <span className={`risk-dot ${level}`} title={riskTip(n, t)} />}
+          <span className="nc-addr mono">{n.server}</span>
         </div>
       </div>
-      <span className="badge unknown">{protoLabel(n.type)}</span>
-      {n.risk && (
-        <span className={`badge ${n.risk.level}`} title={riskTip(n, t)}>
-          {t('proxies.riskBadge', { score: n.risk.level === 'unknown' ? '?' : n.risk.score })}
-        </span>
-      )}
-      <span className={`lat ${latClass(n.latency)}`} style={{ width: 62, textAlign: 'right' }}>
-        {latText(n.latency, t('proxies.timeout'))}
-      </span>
-      <button
-        className="icon-btn"
-        title={t('proxies.detail')}
-        onClick={(e) => {
-          e.stopPropagation()
-          onDetail(n)
-        }}
-      >
-        <IconInfo size={16} />
-      </button>
-      {active && <span className="dot on" />}
+      <div className="nc-side">
+        <span className={`lat ${latClass(n.latency)}`}>{latText(n.latency, t('proxies.timeout'))}</span>
+        <div style={{ display: 'flex', gap: 2 }}>
+          <button
+            className={`icon-btn nc-fav ${n.favorite ? 'active' : ''}`}
+            style={{ width: 24, height: 24 }}
+            title={n.favorite ? t('proxies.unfavorited') : t('proxies.favorited')}
+            onClick={(e) => onFav(n, e)}
+          >
+            <IconStar size={13} style={n.favorite ? { fill: 'var(--coral)' } : undefined} />
+          </button>
+          <button
+            className="icon-btn nc-fav"
+            style={{ width: 24, height: 24 }}
+            title={t('proxies.detail')}
+            onClick={(e) => {
+              e.stopPropagation()
+              onDetail(n)
+            }}
+          >
+            <IconInfo size={13} />
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

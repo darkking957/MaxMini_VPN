@@ -908,6 +908,164 @@ textarea.field::placeholder {
   cursor: pointer;
 }
 
+/* ---- selectable text -----------------------------------------------------
+   The app shell is `user-select: none` for a native feel; opt specific
+   surfaces back in so logs, IPs and share links can be selected + copied. */
+.selectable,
+.log-view,
+.modal .mono {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.log-view {
+  cursor: text;
+}
+.log-view ::selection {
+  background: var(--navy-glow);
+}
+.log-line {
+  display: flex;
+  gap: 10px;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.log-line:hover {
+  background: var(--card-hover);
+}
+
+/* ---- proxies: Clash-Party-style node grid (compact card switching) ------- */
+.current-node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--navy-soft), transparent);
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.current-node .cn-flag {
+  font-size: 26px;
+  line-height: 1;
+  flex: none;
+}
+.current-node .cn-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+.current-node .cn-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.node-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+.node-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color var(--dur-base) var(--ease-out),
+    background var(--dur-base) var(--ease-out), transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+.node-card:hover {
+  border-color: var(--line-strong);
+  background: var(--card-hover);
+  transform: translateY(-1px);
+}
+.node-card.active {
+  border-color: var(--navy);
+  background: var(--navy-soft);
+}
+.node-card.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--navy);
+}
+.node-card .nc-flag {
+  font-size: 20px;
+  line-height: 1;
+  flex: none;
+}
+.node-card .nc-body {
+  flex: 1;
+  min-width: 0;
+}
+.node-card .nc-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.node-card .nc-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+.node-card .nc-meta .nc-addr {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.node-card .nc-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex: none;
+}
+.node-card .nc-fav {
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.node-card:hover .nc-fav,
+.node-card .nc-fav.active {
+  opacity: 1;
+}
+.node-card .nc-fav.active {
+  color: var(--coral);
+}
+/* compact risk dot on a node card */
+.risk-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.risk-dot.low {
+  background: var(--ok);
+}
+.risk-dot.medium {
+  background: var(--warn);
+}
+.risk-dot.high {
+  background: var(--bad);
+}
+.risk-dot.unknown {
+  background: var(--text-muted);
+}
+
 .spin {
   animation: spin 0.9s linear infinite;
 }
