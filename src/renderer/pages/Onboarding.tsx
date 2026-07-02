@@ -126,8 +126,10 @@ function CoreStep(): JSX.Element {
           borderRadius: 16,
           display: 'grid',
           placeItems: 'center',
-          background: status.binaryPresent ? 'rgba(55,211,155,0.15)' : 'var(--navy-600)',
-          color: status.binaryPresent ? 'var(--ok)' : 'var(--coral)'
+          background: status.binaryPresent
+            ? 'color-mix(in srgb, var(--ok) 15%, transparent)'
+            : 'var(--surface-2)',
+          color: status.binaryPresent ? 'var(--ok)' : 'var(--text-muted)'
         }}
       >
         <IconDownload size={26} />
@@ -257,9 +259,9 @@ function DoneStep(): JSX.Element {
           borderRadius: '50%',
           display: 'grid',
           placeItems: 'center',
-          background: 'linear-gradient(135deg, var(--coral), var(--coral-deep))',
+          background: 'linear-gradient(135deg, var(--navy), var(--navy-hover))',
           color: '#fff',
-          boxShadow: '0 0 30px var(--coral-glow)'
+          boxShadow: '0 0 30px var(--navy-glow)'
         }}
       >
         <IconPower size={26} />

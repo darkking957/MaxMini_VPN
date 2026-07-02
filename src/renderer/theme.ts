@@ -11,7 +11,7 @@ const mql =
     ? window.matchMedia('(prefers-color-scheme: dark)')
     : null
 
-let current: { theme: ThemeMode; color: string } = { theme: 'dark', color: '#ff6f5e' }
+let current: { theme: ThemeMode; color: string } = { theme: 'light', color: '#ff6f5e' }
 
 function clamp(n: number): number {
   return Math.max(0, Math.min(255, Math.round(n)))

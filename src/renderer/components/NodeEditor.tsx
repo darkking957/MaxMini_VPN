@@ -300,7 +300,7 @@ export function NodeEditor({
 function Sec({ title, children }: { title: string; children: React.ReactNode }): JSX.Element {
   return (
     <div style={{ marginBottom: 8 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--coral)', margin: '10px 0 8px', letterSpacing: 0.4 }}>{title}</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--navy)', margin: '10px 0 8px', letterSpacing: 0.4 }}>{title}</div>
       {children}
     </div>
   )

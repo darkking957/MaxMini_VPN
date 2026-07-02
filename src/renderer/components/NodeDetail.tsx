@@ -195,7 +195,7 @@ export function NodeDetail({
 function SecHead({ icon, title, children }: { icon: React.ReactNode; title: string; children?: React.ReactNode }): JSX.Element {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 0 10px' }}>
-      <span style={{ color: 'var(--coral)', display: 'flex' }}>{icon}</span>
+      <span style={{ color: 'var(--navy)', display: 'flex' }}>{icon}</span>
       <span style={{ fontSize: 13, fontWeight: 700, flex: 1 }}>{title}</span>
       {children}
     </div>

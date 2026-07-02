@@ -42,18 +42,18 @@ export function TrafficChart(): JSX.Element {
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" style={{ width: '100%', height: 120 }}>
         <defs>
           <linearGradient id="g-down" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#37d39b" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#37d39b" stopOpacity="0" />
+            <stop offset="0" stopColor="var(--ok)" stopOpacity="0.5" />
+            <stop offset="1" stopColor="var(--ok)" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="g-up" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ff6f5e" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#ff6f5e" stopOpacity="0" />
+            <stop offset="0" stopColor="var(--coral)" stopOpacity="0.5" />
+            <stop offset="1" stopColor="var(--coral)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d={path('down')} fill="url(#g-down)" />
-        <path d={line('down')} fill="none" stroke="#37d39b" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+        <path d={line('down')} fill="none" stroke="var(--ok)" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
         <path d={path('up')} fill="url(#g-up)" />
-        <path d={line('up')} fill="none" stroke="#ff6f5e" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+        <path d={line('up')} fill="none" stroke="var(--coral)" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
   )

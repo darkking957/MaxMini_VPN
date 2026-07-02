@@ -1,36 +1,66 @@
 /* ============================================================================
    MaxMini VPN — theme
-   Palette: 藏蓝 navy + 珊瑚橙 coral orange. Minimalist, dark, calm.
+   Base: paper-white → ink-black neutral canvas (light is the default & primary).
+   Two accents, used ONLY on core controls & interactions:
+     · 藏蓝 navy  = ACTION / structure  — primary buttons, focus, selection, nav.
+     · 珊瑚橙 coral = LIVE / energy      — the connect moment, breathing glow,
+                                           real-time upload, brand star-beam.
+   Status stays semantic (green ok / amber warn / red bad) and is independent of
+   the two accents. Dark theme reuses the same token contract via [data-theme].
    ========================================================================== */
 :root {
-  --navy-900: #0b1730;
-  --navy-800: #0e1c3a;
-  --navy-700: #12224a;
-  --navy-600: #17295a;
-  --navy-500: #1c3163;
-  --navy-400: #263f7d;
+  /* ---- geometry (几何舒适感) ------------------------------------------------
+     One spacing scale (8pt grid) + a radius scale that obeys the nested-radius
+     rule (inner radius = outer − padding), so nested surfaces read concentric. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 40px;
+  --sp-8: 48px;
 
+  --radius-lg: 18px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+
+  /* ---- neutral base (LIGHT, default) --------------------------------------
+     paper → ink. These carry ~90% of the surface; colour is reserved. */
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --card-hover: #f2f4f8;
+  --surface-2: #eaeef4; /* recessed: inputs, segment, switch track base, wells */
+  --text: #171b24; /* ink — near-black, softened */
+  --text-dim: #48516a;
+  --text-muted: #838da3;
+  --line: rgba(20, 26, 38, 0.1);
+  --line-strong: rgba(20, 26, 38, 0.16);
+  --switch-track: rgba(20, 26, 38, 0.2);
+
+  /* ---- accent · 藏蓝 navy (ACTION / structure) ----------------------------
+     High contrast on white → the readable, clickable accent. */
+  --navy: #22407a;
+  --navy-hover: #2b4e91;
+  --navy-soft: rgba(34, 64, 122, 0.1); /* selected / active tint */
+  --navy-glow: rgba(34, 64, 122, 0.3); /* focus ring */
+
+  /* ---- accent · 珊瑚橙 coral (LIVE / energy) -------------------------------
+     Scarce by design. theme.ts re-derives these from the accent picker. */
   --coral: #ff6f5e;
   --coral-soft: #ff8a7a;
   --coral-deep: #e8533f;
   --coral-glow: rgba(255, 111, 94, 0.35);
 
-  --text: #eaf0ff;
-  --text-dim: #b3c0e0;
-  --text-muted: #7488b3;
+  /* ---- status (semantic only) --------------------------------------------- */
+  --ok: #12a675;
+  --warn: #d1841a;
+  --bad: #e5455a;
 
-  --ok: #37d39b;
-  --warn: #ffb454;
-  --bad: #ff5d6c;
-
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.13);
-  --card: rgba(255, 255, 255, 0.035);
-  --card-hover: rgba(255, 255, 255, 0.06);
-
-  --radius: 14px;
-  --radius-sm: 10px;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  /* ---- elevation ----------------------------------------------------------- */
+  --shadow: 0 10px 30px rgba(22, 40, 90, 0.1);
+  --shadow-sm: 0 1px 2px rgba(22, 26, 35, 0.06);
 
   /* ---- motion (P4-1) ------------------------------------------------------
      Starbeam motion language: light radiates & twinkles, it does not bounce.
@@ -48,40 +78,43 @@
     'Helvetica Neue', Arial, sans-serif;
 }
 
-/* ---- light theme (P1-5) --------------------------------------------------
-   `data-theme="light"` is set on <html> by theme.ts. Only the palette changes;
-   the coral accent vars are further overridden inline from the colour picker. */
-:root[data-theme='light'] {
-  --navy-900: #eef1f8;
-  --navy-800: #ffffff;
-  --navy-700: #ffffff;
-  --navy-600: #f1f4fb;
-  --navy-500: #cbd5ea;
-  --navy-400: #b6c2de;
+/* ---- dark theme --------------------------------------------------------
+   `data-theme="dark"` is set on <html> by theme.ts. Only the neutral base +
+   the navy accent shift; coral is picker-driven and reused as-is. The navy
+   accent brightens to a periwinkle so it stays readable on a dark surface. */
+:root[data-theme='dark'] {
+  --bg: #0b1220;
+  --card: #131c30;
+  --card-hover: #1a2540;
+  --surface-2: #1e2a46;
+  --text: #eaf0ff;
+  --text-dim: #b3c0e0;
+  --text-muted: #7488b3;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --switch-track: rgba(255, 255, 255, 0.16);
 
-  --text: #17233f;
-  --text-dim: #38466c;
-  --text-muted: #7686a8;
+  --navy: #5c7fce;
+  --navy-hover: #6e8fda;
+  --navy-soft: rgba(92, 127, 206, 0.16);
+  --navy-glow: rgba(92, 127, 206, 0.38);
 
-  --ok: #12a97a;
-  --warn: #d98a1f;
-  --bad: #e5455a;
+  --ok: #37d39b;
+  --warn: #ffb454;
+  --bad: #ff5d6c;
 
-  --line: rgba(18, 34, 74, 0.1);
-  --line-strong: rgba(18, 34, 74, 0.16);
-  --card: #ffffff;
-  --card-hover: #f2f5fc;
-  --shadow: 0 10px 30px rgba(20, 40, 90, 0.12);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
-:root[data-theme='light'] body {
-  background: radial-gradient(1200px 700px at 78% -10%, #e3e9f8 0%, transparent 55%),
-    radial-gradient(900px 600px at -5% 110%, #e7ecfb 0%, transparent 55%), var(--navy-900);
+:root[data-theme='dark'] body {
+  background: radial-gradient(1200px 700px at 78% -10%, #17264a 0%, transparent 55%),
+    radial-gradient(900px 600px at -5% 110%, #13203f 0%, transparent 55%), var(--bg);
 }
-:root[data-theme='light'] ::-webkit-scrollbar-thumb {
-  background: rgba(18, 34, 74, 0.18);
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
 }
-:root[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(18, 34, 74, 0.3);
+:root[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 * {
@@ -99,8 +132,8 @@ body,
 body {
   font-family: var(--font);
   color: var(--text);
-  background: radial-gradient(1200px 700px at 78% -10%, #1a2f63 0%, transparent 55%),
-    radial-gradient(900px 600px at -5% 110%, #16264f 0%, transparent 55%), var(--navy-900);
+  background: radial-gradient(1200px 700px at 80% -12%, #e8edf9 0%, transparent 55%),
+    radial-gradient(1000px 640px at -8% 112%, #eef1fb 0%, transparent 52%), var(--bg);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   user-select: none;
@@ -119,17 +152,17 @@ button {
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(20, 26, 38, 0.18);
   border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(20, 26, 38, 0.3);
 }
 
 /* ---- app shell ---------------------------------------------------------- */
 .app {
   display: grid;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 224px 1fr;
   grid-template-rows: 46px 1fr;
   grid-template-areas:
     'titlebar titlebar'
@@ -175,7 +208,7 @@ button {
   color: var(--text);
 }
 .win-controls button.close:hover {
-  background: var(--coral-deep);
+  background: var(--bad);
   color: #fff;
 }
 
@@ -229,8 +262,9 @@ button {
   color: var(--text);
 }
 .nav-item.active {
-  background: linear-gradient(90deg, rgba(255, 111, 94, 0.16), rgba(255, 111, 94, 0.02));
-  color: #fff;
+  background: var(--navy-soft);
+  color: var(--navy);
+  font-weight: 600;
 }
 /* Sliding accent bar — one shared beam that glides to the active item (P4-1).
    Positioned by Sidebar.tsx from the active button's box; replaces the old
@@ -241,8 +275,8 @@ button {
   top: 0;
   width: 3px;
   border-radius: 3px;
-  background: var(--coral);
-  box-shadow: 0 0 12px var(--coral-glow);
+  background: var(--navy);
+  box-shadow: 0 0 12px var(--navy-glow);
   pointer-events: none;
   transition: transform var(--dur-base) var(--ease-spring),
     height var(--dur-base) var(--ease-spring), background var(--dur-base) var(--ease-out),
@@ -257,6 +291,7 @@ button {
   border-radius: var(--radius-sm);
   background: var(--card);
   border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
   font-size: 12px;
 }
 .conn-pill .row {
@@ -309,6 +344,7 @@ button {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 18px;
+  box-shadow: var(--shadow-sm);
   transition: border-color var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out);
 }
@@ -333,15 +369,16 @@ button {
 .btn:active {
   transform: scale(0.97);
 }
+/* primary = ACTION → navy */
 .btn.primary {
-  background: linear-gradient(135deg, var(--coral), var(--coral-deep));
+  background: linear-gradient(135deg, var(--navy), var(--navy-hover));
   border: none;
   color: #fff;
-  box-shadow: 0 6px 18px var(--coral-glow);
+  box-shadow: 0 6px 16px var(--navy-glow);
 }
 .btn.primary:hover {
   filter: brightness(1.06);
-  box-shadow: 0 8px 24px var(--coral-glow);
+  box-shadow: 0 8px 22px var(--navy-glow);
 }
 .btn.ghost {
   background: transparent;
@@ -363,27 +400,27 @@ button {
 }
 .badge.low {
   color: var(--ok);
-  background: rgba(55, 211, 155, 0.14);
+  background: rgba(18, 166, 117, 0.14);
 }
 .badge.medium {
   color: var(--warn);
-  background: rgba(255, 180, 84, 0.14);
+  background: rgba(209, 132, 26, 0.14);
 }
 .badge.high {
   color: var(--bad);
-  background: rgba(255, 93, 108, 0.16);
+  background: rgba(229, 69, 90, 0.14);
 }
 .badge.unknown {
   color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--surface-2);
 }
 
-/* toggle switch */
+/* toggle switch — ACTION state → navy */
 .switch {
   width: 42px;
   height: 24px;
   border-radius: 20px;
-  background: var(--navy-500);
+  background: var(--switch-track);
   position: relative;
   transition: background var(--dur-base) var(--ease-out);
   flex: none;
@@ -396,6 +433,7 @@ button {
   height: 18px;
   border-radius: 50%;
   background: #fff;
+  box-shadow: var(--shadow-sm);
   top: 3px;
   left: 3px;
   transition: left var(--dur-base) var(--ease-spring), width var(--dur-base) var(--ease-spring);
@@ -405,7 +443,7 @@ button {
   width: 22px;
 }
 .switch.on {
-  background: linear-gradient(135deg, var(--coral), var(--coral-deep));
+  background: linear-gradient(135deg, var(--navy), var(--navy-hover));
   animation: switch-flash var(--dur-enter) var(--ease-out);
 }
 .switch.on::after {
@@ -417,7 +455,7 @@ button {
 /* a single accent ring pops the moment it turns on */
 @keyframes switch-flash {
   from {
-    box-shadow: 0 0 0 5px var(--coral-glow);
+    box-shadow: 0 0 0 5px var(--navy-glow);
   }
   to {
     box-shadow: 0 0 0 0 transparent;
@@ -427,7 +465,7 @@ button {
 /* segmented control (mode switch) */
 .segment {
   display: inline-flex;
-  background: var(--navy-800);
+  background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 4px;
@@ -451,9 +489,9 @@ button {
 /* Default highlight for segments without a sliding thumb (the highlight
    cross-fades between buttons). Dashboard opts into the thumb below. */
 .segment button.active {
-  background: linear-gradient(135deg, var(--coral), var(--coral-deep));
+  background: linear-gradient(135deg, var(--navy), var(--navy-hover));
   color: #fff;
-  box-shadow: 0 4px 12px var(--coral-glow);
+  box-shadow: 0 4px 12px var(--navy-glow);
 }
 /* When the shared sliding thumb is present it owns the highlight, so the
    per-button fill is suppressed and only the pill glides. */
@@ -469,8 +507,8 @@ button {
   bottom: 4px;
   left: 0;
   border-radius: 9px;
-  background: linear-gradient(135deg, var(--coral), var(--coral-deep));
-  box-shadow: 0 4px 12px var(--coral-glow);
+  background: linear-gradient(135deg, var(--navy), var(--navy-hover));
+  box-shadow: 0 4px 12px var(--navy-glow);
   pointer-events: none;
   z-index: 0;
   transition: transform var(--dur-base) var(--ease-spring),
@@ -479,11 +517,12 @@ button {
 }
 
 input.field,
-select.field {
+select.field,
+textarea.field {
   width: 100%;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background: var(--navy-800);
+  background: var(--surface-2);
   border: 1px solid var(--line-strong);
   color: var(--text);
   font-size: 13px;
@@ -493,11 +532,13 @@ select.field {
     box-shadow var(--dur-base) var(--ease-out);
 }
 input.field:focus,
-select.field:focus {
-  border-color: var(--coral);
-  box-shadow: 0 0 0 3px var(--coral-glow);
+select.field:focus,
+textarea.field:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px var(--navy-glow);
 }
-input.field::placeholder {
+input.field::placeholder,
+textarea.field::placeholder {
   color: var(--text-muted);
 }
 
@@ -555,7 +596,7 @@ input.field::placeholder {
 .toast {
   padding: 12px 16px;
   border-radius: var(--radius-sm);
-  background: var(--navy-600);
+  background: var(--card);
   border: 1px solid var(--line-strong);
   box-shadow: var(--shadow);
   font-size: 13px;
@@ -583,7 +624,7 @@ input.field::placeholder {
 .modal-mask {
   position: fixed;
   inset: 0;
-  background: rgba(4, 9, 22, 0.6);
+  background: rgba(12, 18, 30, 0.5);
   backdrop-filter: blur(3px);
   display: grid;
   place-items: center;
@@ -593,7 +634,7 @@ input.field::placeholder {
 .modal {
   width: 460px;
   max-width: 90vw;
-  background: var(--navy-700);
+  background: var(--card);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -655,18 +696,18 @@ input.field::placeholder {
 }
 .statusbar.reconnecting {
   color: var(--warn);
-  background: rgba(255, 180, 84, 0.12);
-  border-color: rgba(255, 180, 84, 0.32);
+  background: rgba(209, 132, 26, 0.12);
+  border-color: rgba(209, 132, 26, 0.32);
 }
 .statusbar.warn {
   color: var(--bad);
-  background: rgba(255, 93, 108, 0.12);
-  border-color: rgba(255, 93, 108, 0.32);
+  background: rgba(229, 69, 90, 0.12);
+  border-color: rgba(229, 69, 90, 0.32);
 }
 .statusbar.ok {
   color: var(--ok);
-  background: rgba(55, 211, 155, 0.12);
-  border-color: rgba(55, 211, 155, 0.3);
+  background: rgba(18, 166, 117, 0.12);
+  border-color: rgba(18, 166, 117, 0.3);
 }
 
 /* onboarding wizard */
@@ -707,7 +748,7 @@ input.field::placeholder {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--navy-600);
+  background: var(--surface-2);
   border: 1px solid var(--line-strong);
   font-size: 12px;
 }
@@ -715,14 +756,14 @@ input.field::placeholder {
   color: var(--text);
 }
 .onboard-steps .step.active .num {
-  background: linear-gradient(135deg, var(--coral), var(--coral-deep));
+  background: linear-gradient(135deg, var(--navy), var(--navy-hover));
   border: none;
   color: #fff;
-  box-shadow: 0 4px 12px var(--coral-glow);
+  box-shadow: 0 4px 12px var(--navy-glow);
 }
 .onboard-steps .step.done .num {
-  background: rgba(55, 211, 155, 0.16);
-  border-color: rgba(55, 211, 155, 0.4);
+  background: rgba(18, 166, 117, 0.16);
+  border-color: rgba(18, 166, 117, 0.4);
   color: var(--ok);
 }
 .onboard-steps .bar {
@@ -760,8 +801,8 @@ input.field::placeholder {
   opacity: 0.4;
 }
 .list-row.drag-over {
-  border-color: var(--coral);
-  box-shadow: 0 0 0 1px var(--coral);
+  border-color: var(--navy);
+  box-shadow: 0 0 0 1px var(--navy);
 }
 .list-row.disabled {
   opacity: 0.5;
@@ -789,7 +830,7 @@ input.field::placeholder {
   color: var(--text);
 }
 .icon-btn.active {
-  color: var(--coral);
+  color: var(--navy);
 }
 .group-head {
   display: flex;
@@ -832,21 +873,23 @@ input.field::placeholder {
   color: var(--text);
 }
 .chip.active {
-  background: linear-gradient(135deg, var(--coral), var(--coral-deep));
+  background: linear-gradient(135deg, var(--navy), var(--navy-hover));
   color: #fff;
   border-color: transparent;
 }
+/* outbound category labels — PROXY reads as an action route (navy), DIRECT/BLOCK
+   keep their success/deny status semantics. */
 .out-badge.PROXY {
-  color: var(--coral);
-  background: rgba(255, 111, 94, 0.14);
+  color: var(--navy);
+  background: var(--navy-soft);
 }
 .out-badge.DIRECT {
   color: var(--ok);
-  background: rgba(55, 211, 155, 0.14);
+  background: rgba(18, 166, 117, 0.14);
 }
 .out-badge.BLOCK {
   color: var(--bad);
-  background: rgba(255, 93, 108, 0.16);
+  background: rgba(229, 69, 90, 0.16);
 }
 .color-swatch {
   width: 38px;
@@ -868,23 +911,123 @@ input.field::placeholder {
 }
 
 /* ============================================================================
+   DASHBOARD — the connect focal point (deep restructure)
+   A calm, centred, geometric composition: the power ring is the single hero,
+   status settles beneath it, and the live up/down readout balances the base.
+   ========================================================================== */
+.dash-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--sp-4);
+  padding: var(--sp-7) var(--sp-5) var(--sp-6);
+}
+.dash-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1.1;
+}
+.dash-sub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+/* current-node chip — clickable, jumps to the proxies page */
+.dash-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+.dash-node:hover {
+  background: var(--card-hover);
+  border-color: var(--line-strong);
+}
+.dash-rates {
+  display: flex;
+  gap: var(--sp-8);
+  margin-top: var(--sp-1);
+}
+.dash-rate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.dash-rate .v {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dash-rate .k {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.dash-toggles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+/* feature-toggle tile leading glyph — inert by default, ACTION-navy when on */
+.tile-glyph {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+}
+.tile-glyph.on {
+  background: var(--navy-soft);
+  color: var(--navy);
+}
+
+/* ============================================================================
    STARBEAM CHOREOGRAPHY (P4-1)
    The star-burst logo is light radiating from a centre; every accent motion
    below is that light igniting, breathing or sweeping — never a hard cut.
-   All glow is drawn from --coral-glow, so re-picking the theme colour in
-   Settings re-lights the whole app without touching a line of this file.
+   The connect moment is the one place coral takes over; all its glow is drawn
+   from --coral-glow, so re-picking the accent in Settings re-lights it live.
    ========================================================================== */
 
 /* ---- power button: the connect moment ----------------------------------- */
 .power-btn {
-  width: 96px;
-  height: 96px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   position: relative;
-  background: var(--navy-600);
+  background: var(--surface-2);
   border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
   color: var(--text-dim);
   transition: background var(--dur-emphasis) var(--ease-out),
     color var(--dur-emphasis) var(--ease-out), box-shadow var(--dur-emphasis) var(--ease-out),

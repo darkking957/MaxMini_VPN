@@ -40,7 +40,7 @@ export function AppRules(): JSX.Element {
     <div style={{ marginBottom: 20 }}>
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--coral)', letterSpacing: 0.5 }}>{t('apprules.title')}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--navy)', letterSpacing: 0.5 }}>{t('apprules.title')}</div>
           <div className="muted" style={{ fontSize: 12, marginTop: 3 }}>
             {rules.length ? t('apprules.count', { count: rules.length, enabled }) : t('apprules.subtitle')}
           </div>
@@ -148,7 +148,7 @@ function ProcessPicker({ onClose, onPick }: { onClose: () => void; onPick: (p: P
           ) : (
             filtered.map((p, i) => (
               <div key={`${p.name}:${p.pid ?? i}`} className="list-row" style={{ cursor: 'pointer' }} onClick={() => onPick(p)}>
-                <IconApp size={16} style={{ color: 'var(--coral)', flex: 'none' }} />
+                <IconApp size={16} style={{ color: 'var(--navy)', flex: 'none' }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 13, fontWeight: 600 }}>{p.name}</div>
                   {p.path && (

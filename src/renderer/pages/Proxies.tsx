@@ -288,8 +288,8 @@ function NodeRow({
         gap: 12,
         padding: '12px 14px',
         cursor: 'pointer',
-        borderColor: active ? 'var(--coral)' : 'var(--line)',
-        background: active ? 'rgba(255,111,94,0.08)' : 'var(--card)'
+        borderColor: active ? 'var(--navy)' : 'var(--line)',
+        background: active ? 'var(--navy-soft)' : 'var(--card)'
       }}
     >
       <button className={`icon-btn ${n.favorite ? 'active' : ''}`} onClick={(e) => onFav(n, e)}>

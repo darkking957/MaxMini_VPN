@@ -283,7 +283,7 @@ function DiagnosticsSection(): JSX.Element {
 function Section({ title, children }: { title: string; children: React.ReactNode }): JSX.Element {
   return (
     <div style={{ marginBottom: 20 }}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--coral)', marginBottom: 10, letterSpacing: 0.5 }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--navy)', marginBottom: 10, letterSpacing: 0.5 }}>
         {title}
       </div>
       <div className="card" style={{ padding: 0 }}>

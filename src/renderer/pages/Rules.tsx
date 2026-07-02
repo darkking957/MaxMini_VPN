@@ -229,7 +229,7 @@ export function Rules(): JSX.Element {
                   style={{ cursor: 'pointer' }}
                   onClick={() => importTemplate(tpl)}
                 >
-                  <IconLayers size={16} style={{ color: 'var(--coral)', flex: 'none' }} />
+                  <IconLayers size={16} style={{ color: 'var(--navy)', flex: 'none' }} />
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 13.5, fontWeight: 600 }}>{tpl.title}</div>
                     <div className="muted mono" style={{ fontSize: 11.5, marginTop: 2 }}>

@@ -16,6 +16,7 @@ export function Dashboard(): JSX.Element {
   const { status, settings, nodes, traffic, busy } = useApp()
   const toast = useApp((s) => s.toast)
   const setBusy = useApp((s) => s.setBusy)
+  const setPage = useApp((s) => s.setPage)
   const refreshSettings = useApp((s) => s.refreshSettings)
   const t = useT()
 
@@ -107,51 +108,54 @@ export function Dashboard(): JSX.Element {
         </div>
       )}
 
-      {/* hero */}
-      <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 26, padding: 26 }}>
-        <button
-          onClick={toggleConnect}
-          disabled={busy}
-          className={`power-btn${status.running ? ' on' : ''}${busy ? ' busy' : ''}`}
-        >
-          <IconPower size={40} />
-        </button>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 22, fontWeight: 700 }}>
-            {status.running ? t('dash.connected') : busy ? t('dash.processing') : t('dash.disconnected')}
+      {/* hero — the connect focal point (coral is the one live accent here) */}
+      <div className="card">
+        <div className="dash-hero">
+          <button
+            onClick={toggleConnect}
+            disabled={busy}
+            className={`power-btn${status.running ? ' on' : ''}${busy ? ' busy' : ''}`}
+          >
+            <IconPower size={44} />
+          </button>
+          <div>
+            <div className="dash-title">
+              {status.running ? t('dash.connected') : busy ? t('dash.processing') : t('dash.disconnected')}
+            </div>
+            <div className="dash-sub" style={{ marginTop: 8 }}>
+              {selectedNode ? (
+                <button className="dash-node" onClick={() => setPage('proxies')}>
+                  <IconGlobe size={14} />
+                  <b>{selectedNode.name}</b>
+                  <span className="badge low">{protoLabel(selectedNode.type)}</span>
+                </button>
+              ) : status.running ? (
+                <span>{t('dash.autoSelect')}</span>
+              ) : (
+                <span>{t('dash.clickToConnect')}</span>
+              )}
+            </div>
           </div>
-          <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-            {selectedNode ? (
-              <>
-                {t('dash.currentNode')} · <b style={{ color: 'var(--text)' }}>{selectedNode.name}</b>{' '}
-                <span className="badge low" style={{ marginLeft: 6 }}>
-                  {protoLabel(selectedNode.type)}
-                </span>
-              </>
-            ) : status.running ? (
-              t('dash.autoSelect')
-            ) : (
-              t('dash.clickToConnect')
-            )}
+          <div className="dash-rates">
+            <div className="dash-rate">
+              <span className="v mono" style={{ color: 'var(--coral)' }}>
+                ↑ {fmtBytes(traffic?.up ?? 0, true)}
+              </span>
+              <span className="k">{t('sidebar.upload')}</span>
+            </div>
+            <div className="dash-rate">
+              <span className="v mono" style={{ color: 'var(--ok)' }}>
+                ↓ {fmtBytes(traffic?.down ?? 0, true)}
+              </span>
+              <span className="k">{t('sidebar.download')}</span>
+            </div>
           </div>
-          <div style={{ marginTop: 14, display: 'flex', gap: 22, fontSize: 13 }}>
-            <span className="mono" style={{ color: 'var(--coral)' }}>
-              ↑ {fmtBytes(traffic?.up ?? 0, true)}
-            </span>
-            <span className="mono" style={{ color: 'var(--ok)' }}>
-              ↓ {fmtBytes(traffic?.down ?? 0, true)}
-            </span>
-          </div>
+          {!status.binaryPresent && <div className="badge high">{t('dash.coreMissing')}</div>}
         </div>
-        {!status.binaryPresent && (
-          <div className="badge high" style={{ alignSelf: 'flex-start' }}>
-            {t('dash.coreMissing')}
-          </div>
-        )}
       </div>
 
       {/* toggles */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 16 }}>
+      <div className="dash-toggles">
         <ToggleCard
           icon={<IconShield size={20} />}
           title={t('dash.sysProxyTitle')}
@@ -168,12 +172,12 @@ export function Dashboard(): JSX.Element {
         />
       </div>
 
-      <div style={{ marginTop: 16 }}>
+      <div style={{ marginTop: 'var(--sp-4)' }}>
         <TrafficChart />
       </div>
 
       {/* stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginTop: 16 }}>
+      <div className="dash-stats">
         <Stat label={t('dash.statUpTotal')} value={fmtBytes(traffic?.upTotal ?? 0)} color="var(--coral)" />
         <Stat label={t('dash.statDownTotal')} value={fmtBytes(traffic?.downTotal ?? 0)} color="var(--ok)" />
         <Stat label={t('dash.statNodes')} value={String(nodes.length)} color="var(--text)" icon={<IconGlobe size={16} />} />
@@ -196,19 +200,7 @@ function ToggleCard(props: {
 }): JSX.Element {
   return (
     <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-      <div
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 11,
-          display: 'grid',
-          placeItems: 'center',
-          background: props.on ? 'rgba(255,111,94,0.15)' : 'var(--navy-600)',
-          color: props.on ? 'var(--coral)' : 'var(--text-muted)'
-        }}
-      >
-        {props.icon}
-      </div>
+      <div className={`tile-glyph ${props.on ? 'on' : ''}`}>{props.icon}</div>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: 14, fontWeight: 600 }}>{props.title}</div>
         <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>

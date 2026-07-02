@@ -247,8 +247,8 @@ function ThroughputChart({ hist, totals }: { hist: Rate[]; totals: { up: number;
         </div>
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" style={{ width: '100%', height: 60 }}>
-        <path d={area('d')} fill="rgba(55,211,155,0.28)" />
-        <path d={area('u')} fill="rgba(255,111,94,0.28)" />
+        <path d={area('d')} fill="var(--ok)" fillOpacity="0.28" />
+        <path d={area('u')} fill="var(--coral)" fillOpacity="0.28" />
       </svg>
     </div>
   )

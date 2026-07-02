@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   directDns: '223.5.5.5',
   testUrl: 'https://www.gstatic.com/generate_204',
   language: 'zh',
-  theme: 'dark',
+  theme: 'light',
   themeColor: '#ff6f5e',
   autoUpdateEnabled: false,
   autoUpdateInterval: 1440,

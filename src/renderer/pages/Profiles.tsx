@@ -68,7 +68,7 @@ export function Profiles(): JSX.Element {
               <div
                 key={p.id}
                 className="card"
-                style={{ borderColor: active ? 'var(--coral)' : 'var(--line)' }}
+                style={{ borderColor: active ? 'var(--navy)' : 'var(--line)' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <div style={{ flex: 1 }}>
@@ -111,7 +111,7 @@ export function Profiles(): JSX.Element {
                         style={{
                           height: 6,
                           borderRadius: 4,
-                          background: 'var(--navy-600)',
+                          background: 'var(--surface-2)',
                           marginTop: 6,
                           overflow: 'hidden'
                         }}
