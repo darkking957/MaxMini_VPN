@@ -53,6 +53,11 @@
   --coral-deep: #e8533f;
   --coral-glow: rgba(255, 111, 94, 0.35);
 
+  /* ---- high-energy accent (the connect-burst spark) -----------------------
+     The cold "charge" colour the particles ignite from before resolving to
+     coral. Read live by ConnectButton so it stays theme-aware. */
+  --cbtn-neon: #3d9bff;
+
   /* ---- status (semantic only) --------------------------------------------- */
   --ok: #12a675;
   --warn: #d1841a;
@@ -98,6 +103,8 @@
   --navy-hover: #6e8fda;
   --navy-soft: rgba(92, 127, 206, 0.16);
   --navy-glow: rgba(92, 127, 206, 0.38);
+
+  --cbtn-neon: #5ab0ff;
 
   --ok: #37d39b;
   --warn: #ffb454;
@@ -1017,70 +1024,188 @@ textarea.field::placeholder {
    from --coral-glow, so re-picking the accent in Settings re-lights it live.
    ========================================================================== */
 
-/* ---- power button: the connect moment ----------------------------------- */
-.power-btn {
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+/* ---- connect button: the connect moment (P4-2 · particle reassembly) -----
+   A chamfered-rectangle (对角切角) glass button. The shape is cut on two opposite
+   corners via clip-path; because clip-path also clips box-shadow, the hairline
+   edge is a two-layer trick (plate = edge, face = fill) and the outer glow lives
+   on the un-clipped button via drop-shadow, which follows the chamfer silhouette.
+   The <canvas> overflows the button (pointer-events:none) to let the burst bloom
+   past the edges; ConnectButton.tsx drives the four-phase choreography on it. */
+.connect-btn {
+  --cbtn-chamfer: 20px;
   position: relative;
-  background: var(--surface-2);
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow-sm);
-  color: var(--text-dim);
-  transition: background var(--dur-emphasis) var(--ease-out),
-    color var(--dur-emphasis) var(--ease-out), box-shadow var(--dur-emphasis) var(--ease-out),
-    transform var(--dur-micro) var(--ease-out);
+  width: 236px;
+  height: 96px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  cursor: pointer;
+  overflow: visible;
+  filter: drop-shadow(0 8px 18px rgba(22, 40, 90, 0.14));
+  transition: transform var(--dur-micro) var(--ease-out),
+    filter var(--dur-emphasis) var(--ease-out), color var(--dur-emphasis) var(--ease-out);
 }
-.power-btn:active {
-  transform: scale(0.94);
-}
-.power-btn:disabled {
+.connect-btn:disabled {
   cursor: default;
 }
-.power-btn.on {
-  background: linear-gradient(135deg, var(--coral), var(--coral-deep));
-  border-color: transparent;
-  color: #fff;
-  animation: power-breathe 3.4s var(--ease-in-out) infinite;
+.connect-btn:active {
+  transform: scale(0.97);
 }
-/* connect: a single beam of light radiates outward and fades */
-.power-btn.on::after {
+.connect-btn:focus-visible {
+  outline: 2px solid var(--cbtn-neon);
+  outline-offset: 6px;
+}
+
+/* the two chamfered layers — plate is the hairline edge, face is the glass fill */
+.cbtn-plate,
+.cbtn-face {
+  position: absolute;
+  clip-path: polygon(
+    var(--cbtn-chamfer) 0,
+    100% 0,
+    100% calc(100% - var(--cbtn-chamfer)),
+    calc(100% - var(--cbtn-chamfer)) 100%,
+    0 100%,
+    0 var(--cbtn-chamfer)
+  );
+}
+.cbtn-plate {
+  inset: 0;
+  background: var(--line-strong);
+  transition: background var(--dur-emphasis) var(--ease-out);
+}
+.cbtn-face {
+  inset: 1.5px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.22)),
+    rgba(234, 238, 244, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background var(--dur-emphasis) var(--ease-out);
+}
+:root[data-theme='dark'] .cbtn-face {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02)),
+    rgba(30, 42, 70, 0.55);
+}
+
+/* ready → hover: a cold high-energy halo breathes around the rim */
+.connect-btn:hover:not(.on):not(:disabled) {
+  animation: cbtn-breathe 2.6s var(--ease-in-out) infinite;
+}
+@keyframes cbtn-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 8px 18px rgba(22, 40, 90, 0.16)) drop-shadow(0 0 5px var(--cbtn-neon));
+  }
+  50% {
+    filter: drop-shadow(0 9px 20px rgba(22, 40, 90, 0.18)) drop-shadow(0 0 16px var(--cbtn-neon));
+  }
+}
+
+/* connected: solid coral state, starlight breathing (glow follows the chamfer) */
+.connect-btn.on {
+  color: #fff;
+  animation: cbtn-live 3.4s var(--ease-in-out) infinite;
+}
+.connect-btn.on .cbtn-plate {
+  background: linear-gradient(135deg, var(--coral-soft), var(--coral-deep));
+}
+.connect-btn.on .cbtn-face {
+  background: linear-gradient(135deg, var(--coral), var(--coral-deep));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@keyframes cbtn-live {
+  0%,
+  100% {
+    filter: drop-shadow(0 8px 20px var(--coral-glow)) drop-shadow(0 0 14px var(--coral-glow));
+  }
+  50% {
+    filter: drop-shadow(0 10px 26px var(--coral-glow)) drop-shadow(0 0 30px var(--coral-glow));
+  }
+}
+
+/* lock-in: a bright core flash blossoms out as the particles snap home */
+.connect-btn.settling .cbtn-face::after {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  animation: power-ripple var(--dur-emphasis) var(--ease-out);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.85), transparent 62%);
+  animation: cbtn-flash 620ms var(--ease-out) forwards;
+  pointer-events: none;
 }
-@keyframes power-ripple {
+@keyframes cbtn-flash {
   from {
-    box-shadow: 0 0 0 0 var(--coral-glow);
+    opacity: 0.9;
+    transform: scale(0.55);
   }
   to {
-    box-shadow: 0 0 0 26px transparent;
+    opacity: 0;
+    transform: scale(1.15);
   }
 }
-/* connected: starlight breathes, slow and calm */
-@keyframes power-breathe {
-  0%,
+
+/* the icon + label — springs into place on lock-in */
+.cbtn-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.cbtn-ico {
+  display: inline-flex;
+}
+.cbtn-label {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+.connect-btn.settling .cbtn-content {
+  animation: cbtn-pop var(--dur-emphasis) var(--ease-spring);
+}
+@keyframes cbtn-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+    filter: blur(3px);
+  }
+  60% {
+    opacity: 1;
+  }
   100% {
-    box-shadow: 0 0 30px var(--coral-glow);
-  }
-  50% {
-    box-shadow: 0 0 54px var(--coral-glow);
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
   }
 }
-/* connecting: a beam sweeps around the rim while we work */
-.power-btn.busy::before {
-  content: '';
+
+/* the "recomputing" glyph that scrambles in the core during the vortex */
+.cbtn-scramble {
   position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0 62%, var(--coral) 82%, transparent 100%);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
-  animation: spin 0.9s linear infinite;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--cbtn-neon);
+  text-shadow: 0 0 14px var(--cbtn-neon);
+  pointer-events: none;
+}
+
+/* the particle field — sized & positioned inline by JS, bleeds past the button */
+.cbtn-fx {
+  position: absolute;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ---- page transition: content settles up into place --------------------- */

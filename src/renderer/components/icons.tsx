@@ -84,6 +84,14 @@ export const IconPower = (p: P): JSX.Element => (
     <path d="M12 3v9M6.4 6.4a9 9 0 1 0 11.2 0" />
   </S>
 )
+/** Two interlocking links — the "connected / locked-in" glyph. */
+export const IconLink = (p: P): JSX.Element => (
+  <S {...p}>
+    <path d="M9.5 12h5" />
+    <path d="M10.5 8H8a4 4 0 0 0 0 8h2.5" />
+    <path d="M13.5 8H16a4 4 0 0 1 0 8h-2.5" />
+  </S>
+)
 export const IconDownload = (p: P): JSX.Element => (
   <S {...p}>
     <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16" />

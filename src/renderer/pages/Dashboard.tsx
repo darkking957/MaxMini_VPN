@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useApp } from '../store'
 import { useT, type TKey } from '../i18n'
 import { TrafficChart } from '../components/TrafficChart'
-import { IconPower, IconShield, IconBolt, IconGlobe, IconRefresh } from '../components/icons'
+import { IconShield, IconBolt, IconGlobe, IconRefresh } from '../components/icons'
+import { ConnectButton } from '../components/ConnectButton'
 import { fmtBytes, protoLabel } from '../utils'
 import type { ProxyMode } from '@shared/types'
 
@@ -111,18 +112,9 @@ export function Dashboard(): JSX.Element {
       {/* hero — the connect focal point (coral is the one live accent here) */}
       <div className="card">
         <div className="dash-hero">
-          <button
-            onClick={toggleConnect}
-            disabled={busy}
-            className={`power-btn${status.running ? ' on' : ''}${busy ? ' busy' : ''}`}
-          >
-            <IconPower size={44} />
-          </button>
+          <ConnectButton on={status.running} busy={busy} onClick={toggleConnect} />
           <div>
-            <div className="dash-title">
-              {status.running ? t('dash.connected') : busy ? t('dash.processing') : t('dash.disconnected')}
-            </div>
-            <div className="dash-sub" style={{ marginTop: 8 }}>
+            <div className="dash-sub">
               {selectedNode ? (
                 <button className="dash-node" onClick={() => setPage('proxies')}>
                   <IconGlobe size={14} />
