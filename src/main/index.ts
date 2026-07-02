@@ -40,6 +40,11 @@ function createWindow(): void {
     }
   })
 
+  // Defence-in-depth: never let the app's own webContents gather a WebRTC
+  // candidate over a path that bypasses the proxy. Harmless for the local UI
+  // (which does no WebRTC) and closes the hole if it ever renders remote content.
+  mainWindow.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
+
   mainWindow.on('ready-to-show', () => mainWindow?.show())
 
   // hide to tray instead of quitting when the user closes the window

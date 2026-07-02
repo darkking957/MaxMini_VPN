@@ -49,6 +49,8 @@ export function registerIpc(
     'mixedPort',
     'controllerPort',
     'allowLan',
+    'leakProtection',
+    'tlsFingerprint',
     'remoteDns',
     'directDns',
     'testUrl',

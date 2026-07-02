@@ -113,6 +113,31 @@ export function Settings(): JSX.Element {
           on={settings.tunEnabled}
           onToggle={() => patch({ tunEnabled: !settings.tunEnabled })}
         />
+        <SwitchRow
+          label={t('settings.leakProtect')}
+          desc={t('settings.leakProtectDesc')}
+          on={settings.leakProtection}
+          onToggle={() => patch({ leakProtection: !settings.leakProtection })}
+        />
+        <SelectRow
+          label={t('settings.tlsFp')}
+          desc={t('settings.tlsFpDesc')}
+          value={settings.tlsFingerprint}
+          options={[
+            { value: 'chrome', label: 'Chrome' },
+            { value: 'firefox', label: 'Firefox' },
+            { value: 'safari', label: 'Safari' },
+            { value: 'ios', label: 'iOS' },
+            { value: 'random', label: t('settings.tlsFpRandom') },
+            { value: 'off', label: t('settings.tlsFpOff') }
+          ]}
+          onChange={(v) => patch({ tlsFingerprint: v as AppSettings['tlsFingerprint'] })}
+        />
+        {status.running && !settings.tunEnabled && (
+          <Row label={t('settings.webrtcWarnLabel')} desc={t('settings.webrtcWarnDesc')}>
+            <span className="badge high">WebRTC</span>
+          </Row>
+        )}
         {isWin && settings.tunEnabled && (
           <Row label={t('settings.adminRight')} desc={status.elevated ? t('settings.adminOnDesc') : t('settings.adminOffDesc')}>
             {status.elevated ? (
@@ -346,12 +371,13 @@ function NumRow(p: { label: string; value: number; onSave: (v: number) => void }
 
 function SelectRow(p: {
   label: string
+  desc?: string
   value: string
   options: { value: string; label: string }[]
   onChange: (v: string) => void
 }): JSX.Element {
   return (
-    <Row label={p.label}>
+    <Row label={p.label} desc={p.desc}>
       <select className="field" style={{ width: 160 }} value={p.value} onChange={(e) => p.onChange(e.target.value)}>
         {p.options.map((o) => (
           <option key={o.value} value={o.value}>

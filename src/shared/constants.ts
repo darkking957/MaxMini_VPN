@@ -23,6 +23,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoStart: false,
   autoConnect: false,
   allowLan: false,
+  leakProtection: true,
+  tlsFingerprint: 'chrome',
   mode: 'rule',
   logLevel: 'info',
   remoteDns: 'tls://1.1.1.1',

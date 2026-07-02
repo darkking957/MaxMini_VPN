@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import { join } from 'path'
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs'
+import { readFileSync, writeFileSync, chmodSync, existsSync, mkdirSync } from 'fs'
 import type { AppRule, AppSettings, CustomRule, Profile, ProxyNode } from '@shared/types'
 import { DEFAULT_SETTINGS, MANUAL_PROFILE_ID } from '@shared/constants'
 
@@ -65,7 +65,11 @@ class Store {
 
   private persist(): void {
     try {
-      writeFileSync(this.file, JSON.stringify(this.data, null, 2), 'utf-8')
+      // Holds node credentials, subscription URLs and risk-provider API keys, so
+      // keep the file owner-only. `mode` only bites on create; chmod tightens an
+      // already-existing file (e.g. one written before this hardening landed).
+      writeFileSync(this.file, JSON.stringify(this.data, null, 2), { encoding: 'utf-8', mode: 0o600 })
+      if (process.platform !== 'win32') chmodSync(this.file, 0o600)
     } catch (e) {
       console.error('[store] failed to persist:', e)
     }

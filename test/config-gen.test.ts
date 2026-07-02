@@ -147,12 +147,100 @@ describe('buildConfig — routing', () => {
   })
 })
 
+describe('buildConfig — leak protection (WebRTC / IPv6)', () => {
+  it('blocks all IPv6 and forces ipv4-only DNS when enabled (default)', () => {
+    const cfg: any = buildConfig([node('A')], settings())
+    expect(cfg.dns.strategy).toBe('ipv4_only')
+    const v6 = cfg.route.rules.find((r: any) => r.ip_version === 6)
+    expect(v6).toMatchObject({ ip_version: 6, outbound: TAGS.block })
+    // must sit after the private-IP direct rule so LAN/link-local still works
+    const privIdx = ruleIndex(cfg, (r) => r.ip_is_private === true)
+    const v6Idx = ruleIndex(cfg, (r) => r.ip_version === 6)
+    expect(v6Idx).toBeGreaterThan(privIdx)
+  })
+
+  it('leaves IPv6 reachable and softens DNS when disabled', () => {
+    const cfg: any = buildConfig([node('A')], settings({ leakProtection: false }))
+    expect(cfg.dns.strategy).toBe('prefer_ipv4')
+    expect(cfg.route.rules.some((r: any) => r.ip_version === 6)).toBe(false)
+  })
+
+  it('still keeps the TUN inet6 address so native IPv6 is captured then blocked, not leaked', () => {
+    const cfg: any = buildConfig([node('A')], settings({ tunEnabled: true }))
+    const tun = cfg.inbounds.find((i: any) => i.type === 'tun')
+    expect(tun.inet6_address).toBeTruthy()
+    expect(cfg.route.rules.some((r: any) => r.ip_version === 6 && r.outbound === TAGS.block)).toBe(true)
+  })
+})
+
 describe('buildConfig — experimental / clash_api', () => {
   it('wires the controller port and capitalised default mode', () => {
     const cfg: any = buildConfig([node('A')], settings({ controllerPort: 9091, mode: 'global' }))
     expect(cfg.experimental.clash_api.external_controller).toBe('127.0.0.1:9091')
     expect(cfg.experimental.clash_api.default_mode).toBe('Global')
     expect(cfg.experimental.cache_file.enabled).toBe(true)
+  })
+
+  it('bakes the control-plane secret when one is passed', () => {
+    const cfg: any = buildConfig([node('A')], settings(), null, [], [], 'deadbeef')
+    expect(cfg.experimental.clash_api.secret).toBe('deadbeef')
+  })
+
+  it('omits the secret key entirely when none is given (legacy open mode)', () => {
+    const cfg: any = buildConfig([node('A')], settings())
+    expect('secret' in cfg.experimental.clash_api).toBe(false)
+  })
+})
+
+describe('buildConfig — TLS fingerprint mimicry (anti-DPI)', () => {
+  // a plain-TLS vless node with no uTLS of its own
+  const tlsNode = (): ProxyNode => ({
+    id: 'v',
+    name: 'V',
+    type: 'vless',
+    server: 'ex.com',
+    port: 443,
+    profileId: 'p',
+    raw: { type: 'vless', tag: 'V', server: 'ex.com', server_port: 443, uuid: 'u', tls: { enabled: true, server_name: 'ex.com' } }
+  })
+
+  it('injects a chrome uTLS fingerprint by default', () => {
+    const cfg: any = buildConfig([tlsNode()], settings())
+    const out = cfg.outbounds.find((o: any) => o.tag === 'V')
+    expect(out.tls.utls).toEqual({ enabled: true, fingerprint: 'chrome' })
+  })
+
+  it('honours the chosen fingerprint', () => {
+    const cfg: any = buildConfig([tlsNode()], settings({ tlsFingerprint: 'firefox' }))
+    expect(cfg.outbounds.find((o: any) => o.tag === 'V').tls.utls.fingerprint).toBe('firefox')
+  })
+
+  it('leaves TLS untouched when set to off', () => {
+    const cfg: any = buildConfig([tlsNode()], settings({ tlsFingerprint: 'off' }))
+    expect(cfg.outbounds.find((o: any) => o.tag === 'V').tls.utls).toBeUndefined()
+  })
+
+  it('never overrides a fingerprint the node already carries (e.g. Reality)', () => {
+    const n = tlsNode()
+    ;(n.raw.tls as any).utls = { enabled: true, fingerprint: 'safari' }
+    ;(n.raw.tls as any).reality = { enabled: true, public_key: 'k' }
+    const cfg: any = buildConfig([n], settings({ tlsFingerprint: 'firefox' }))
+    expect(cfg.outbounds.find((o: any) => o.tag === 'V').tls.utls.fingerprint).toBe('safari')
+  })
+
+  it('does not mutate the caller-owned node.raw', () => {
+    const n = tlsNode()
+    buildConfig([n], settings())
+    expect((n.raw.tls as any).utls).toBeUndefined()
+  })
+
+  it('skips protocols whose TLS takes no uTLS (hysteria2 QUIC)', () => {
+    const hy: ProxyNode = {
+      id: 'h', name: 'H', type: 'hysteria2', server: 'ex.com', port: 443, profileId: 'p',
+      raw: { type: 'hysteria2', tag: 'H', server: 'ex.com', server_port: 443, password: 'x', tls: { enabled: true, server_name: 'ex.com' } }
+    }
+    const cfg: any = buildConfig([hy], settings())
+    expect((cfg.outbounds.find((o: any) => o.tag === 'H').tls as any).utls).toBeUndefined()
   })
 })
 

@@ -1,6 +1,7 @@
 import { spawn, ChildProcess, execFileSync } from 'child_process'
+import { randomBytes } from 'crypto'
 import { EventEmitter } from 'events'
-import { writeFileSync, mkdirSync, existsSync } from 'fs'
+import { writeFileSync, chmodSync, mkdirSync, existsSync } from 'fs'
 import { platform } from 'os'
 import type { AppRule, AppSettings, CoreStatus, CustomRule, ProxyNode } from '@shared/types'
 import { TAGS } from '@shared/constants'
@@ -42,6 +43,12 @@ interface StartArgs {
 export class SingBoxCore extends EventEmitter {
   private proc: ChildProcess | null = null
   private api: ClashApi
+  /**
+   * Random per-process token guarding the clash_api control plane. Baked into
+   * every generated config and sent by `api` on each call, so a local attacker
+   * can't drive the controller (switch nodes, read live connections) blind.
+   */
+  private readonly secret = randomBytes(18).toString('hex')
   private status: CoreStatus = {
     running: false,
     binaryPresent: coreBinaryPresent(),
@@ -63,6 +70,7 @@ export class SingBoxCore extends EventEmitter {
   constructor(controllerPort: number) {
     super()
     this.api = new ClashApi(controllerPort)
+    this.api.setSecret(this.secret)
   }
 
   get clash(): ClashApi {
@@ -143,9 +151,19 @@ export class SingBoxCore extends EventEmitter {
     }
 
     if (!existsSync(runtimeDir())) mkdirSync(runtimeDir(), { recursive: true })
-    const config = buildConfig(nodes, settings, selectedTag, customRules, appRules)
+    const config = buildConfig(nodes, settings, selectedTag, customRules, appRules, this.secret)
     const configPath = generatedConfigPath()
-    writeFileSync(configPath, JSON.stringify(config, null, 2), 'utf-8')
+    // The config embeds node credentials (uuid/password) and the control-plane
+    // secret in cleartext, so keep it owner-only. `mode` only applies on create,
+    // hence the explicit chmod to also tighten a pre-existing file.
+    writeFileSync(configPath, JSON.stringify(config, null, 2), { encoding: 'utf-8', mode: 0o600 })
+    if (platform() !== 'win32') {
+      try {
+        chmodSync(configPath, 0o600)
+      } catch {
+        /* best effort — a failed chmod must not block connecting */
+      }
+    }
 
     const args = ['run', '-c', configPath, '-D', runtimeDir()]
     logger.info(`启动内核：${coreBinaryPath()} ${args.join(' ')}`)

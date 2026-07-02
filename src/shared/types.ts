@@ -116,6 +116,12 @@ export interface CustomRule {
 /** UI theme selection. `system` follows the OS colour-scheme preference. */
 export type ThemeMode = 'dark' | 'light' | 'system'
 
+/**
+ * uTLS ClientHello fingerprint to imitate on TLS-based outbounds (anti-DPI).
+ * `off` leaves every node's TLS exactly as imported.
+ */
+export type TlsFingerprint = 'chrome' | 'firefox' | 'safari' | 'ios' | 'random' | 'off'
+
 export interface AppSettings {
   /** Local mixed (socks+http) inbound port. */
   mixedPort: number
@@ -131,6 +137,23 @@ export interface AppSettings {
   autoConnect: boolean
   /** Allow connections from the LAN (bind 0.0.0.0). */
   allowLan: boolean
+  /**
+   * Leak protection: while connected, force IPv4-only DNS and route all IPv6
+   * traffic to `block`. Stops the classic WebRTC / IPv6 real-IP leak where a
+   * browser gathers an IPv6 STUN candidate over native IPv6 that never entered
+   * the tunnel. Default on. Note: WebRTC's *public-IPv4* leak is only fully
+   * closed in TUN mode — system-proxy mode cannot see the STUN UDP at all.
+   */
+  leakProtection: boolean
+  /**
+   * uTLS ClientHello fingerprint to imitate for TLS outbounds (vless / vmess /
+   * trojan) that don't already carry one. Makes the TLS handshake look like a
+   * real browser (Chrome by default) instead of Go's crypto/tls, defeating
+   * passive JA3/JA4 fingerprinting used by censors/DPI to spot proxy traffic.
+   * `off` leaves each node's TLS untouched. Reality nodes always keep their own
+   * server-mandated fingerprint regardless of this setting.
+   */
+  tlsFingerprint: TlsFingerprint
   /** Routing mode. */
   mode: ProxyMode
   /** Log verbosity for the core. */

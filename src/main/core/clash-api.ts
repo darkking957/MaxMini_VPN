@@ -8,6 +8,8 @@ import type { Connection } from '@shared/types'
  */
 export class ClashApi {
   private base: string
+  /** Bearer token guarding the controller; empty = unauthenticated (legacy). */
+  private secret = ''
 
   constructor(port: number) {
     this.base = `http://127.0.0.1:${port}`
@@ -17,11 +19,21 @@ export class ClashApi {
     this.base = `http://127.0.0.1:${port}`
   }
 
+  /** Set the clash_api secret baked into the running config. */
+  setSecret(secret: string): void {
+    this.secret = secret
+  }
+
+  /** Authorization header for the controller, when a secret is configured. */
+  private auth(): Record<string, string> {
+    return this.secret ? { Authorization: `Bearer ${this.secret}` } : {}
+  }
+
   private async req<T>(path: string, init?: RequestInit): Promise<T | null> {
     try {
       const res = await fetch(this.base + path, {
         ...init,
-        headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+        headers: { 'Content-Type': 'application/json', ...this.auth(), ...(init?.headers ?? {}) },
         signal: AbortSignal.timeout(15000)
       })
       if (!res.ok) return null
@@ -112,7 +124,7 @@ export class ClashApi {
     const controller = new AbortController()
     ;(async () => {
       try {
-        const res = await fetch(this.base + path, { signal: controller.signal })
+        const res = await fetch(this.base + path, { signal: controller.signal, headers: this.auth() })
         if (!res.ok || !res.body) return
         const reader = res.body.getReader()
         const decoder = new TextDecoder()
