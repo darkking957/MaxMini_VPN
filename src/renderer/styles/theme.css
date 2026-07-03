@@ -1250,17 +1250,87 @@ textarea.field::placeholder {
 }
 
 /* energized coral fill — WIPES in left→right via a clip-path transition. The
-   face stays glass underneath, so the un-swept portion reads as "not yet on". */
+   face stays glass underneath, so the un-swept portion reads as "not yet on".
+   A faint 13px grid is baked over the coral so the advancing front reads as
+   pixels/blocks (像素) rather than a smooth liquid — the "invasion" texture. */
 .cbtn-fill {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(135deg, var(--coral), var(--coral-deep));
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.11) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.11) 0 1px, transparent 1px 13px),
+    linear-gradient(135deg, var(--coral), var(--coral-deep));
   clip-path: inset(0 100% 0 0);
   transition: clip-path 720ms var(--ease-out);
 }
 .connect-btn.on .cbtn-fill {
   clip-path: inset(0 0 0 0);
+}
+/* the completion rush — once the tunnel lands, the last stretch snaps to full
+   fast (最后的迅速), overriding the gentler resting wipe. */
+.connect-btn.igniting .cbtn-fill {
+  transition: clip-path 340ms cubic-bezier(0.2, 0.9, 0.1, 1);
+}
+
+/* ---- connecting: the pixel-invasion scan (busy && !on) --------------------
+   The coral wave advances left→right in blocky columns — slow at first, then
+   accelerating (缓缓渐进) — and holds near the end waiting on the core. steps()
+   per keyframe segment makes each stretch jump column-by-column; the segments
+   cover progressively more ground, so the front visibly speeds up. */
+.connect-btn.connecting .cbtn-fill {
+  animation: cbtn-invade 3.6s both;
+}
+@keyframes cbtn-invade {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: steps(5, end);
+  }
+  42% {
+    clip-path: inset(0 72% 0 0);
+    animation-timing-function: steps(5, end);
+  }
+  74% {
+    clip-path: inset(0 46% 0 0);
+    animation-timing-function: steps(6, end);
+  }
+  100% {
+    clip-path: inset(0 22% 0 0);
+  }
+}
+
+/* the scan wave (扫描波) — a bright coral/white band sweeping L→R on a loop while
+   connecting; steps() moves it in pixel jumps to match the invasion texture. */
+.cbtn-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 40%,
+    rgba(255, 150, 120, 0.5) 47%,
+    rgba(255, 255, 255, 0.85) 50%,
+    rgba(255, 150, 120, 0.5) 53%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  background-position: -45% 0;
+  mix-blend-mode: screen;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.connect-btn.connecting .cbtn-scan {
+  opacity: 1;
+  animation: cbtn-scanwave 1.5s steps(22, end) infinite;
+}
+@keyframes cbtn-scanwave {
+  from {
+    background-position: -45% 0;
+  }
+  to {
+    background-position: 165% 0;
+  }
 }
 
 /* the sustained "ultra" shimmer — a soft light band flowing L→R while live */
@@ -1351,6 +1421,46 @@ textarea.field::placeholder {
   }
 }
 
+/* connecting: the rim charges navy→coral as energy builds, and the outer glow
+   pulses coral — 藏蓝 structure warming into 珊瑚 live before the tunnel lands */
+.connect-btn.connecting {
+  color: var(--coral-deep);
+  animation: cbtn-charging 1.5s var(--ease-in-out) infinite;
+}
+.connect-btn.connecting .cbtn-plate {
+  animation: cbtn-edge 1.5s var(--ease-in-out) infinite;
+}
+.connect-btn.connecting .cbtn-label {
+  animation: cbtn-textpulse 1.5s var(--ease-in-out) infinite;
+}
+@keyframes cbtn-charging {
+  0%,
+  100% {
+    filter: drop-shadow(0 8px 18px rgba(22, 40, 90, 0.16)) drop-shadow(0 0 6px var(--coral-glow));
+  }
+  50% {
+    filter: drop-shadow(0 9px 22px var(--coral-glow)) drop-shadow(0 0 18px var(--coral-glow));
+  }
+}
+@keyframes cbtn-edge {
+  0%,
+  100% {
+    background: linear-gradient(135deg, var(--navy), var(--coral-deep));
+  }
+  50% {
+    background: linear-gradient(135deg, var(--coral-soft), var(--coral));
+  }
+}
+@keyframes cbtn-textpulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 /* ready → hover: a cold high-energy halo breathes around the rim */
 .connect-btn:hover:not(.on):not(:disabled) {
   animation: cbtn-breathe 2.6s var(--ease-in-out) infinite;
@@ -1406,6 +1516,27 @@ textarea.field::placeholder {
   100% {
     transform: scale(1);
     opacity: 1;
+  }
+}
+
+/* reduced motion: keep the state colours, drop the scan / pixel advance / pulses
+   — the fill just wipes plainly and the rim holds coral once live. */
+@media (prefers-reduced-motion: reduce) {
+  .connect-btn.connecting,
+  .connect-btn.connecting .cbtn-plate,
+  .connect-btn.connecting .cbtn-label,
+  .connect-btn.connecting .cbtn-fill,
+  .connect-btn.connecting .cbtn-scan,
+  .connect-btn.on,
+  .connect-btn.on .cbtn-shimmer,
+  .connect-btn.on .cbtn-label {
+    animation: none;
+  }
+  .connect-btn.connecting .cbtn-fill {
+    clip-path: inset(0 22% 0 0);
+  }
+  .connect-btn.connecting .cbtn-scan {
+    opacity: 0;
   }
 }
 

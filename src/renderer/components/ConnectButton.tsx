@@ -3,23 +3,27 @@ import { IconLink, IconPower } from './icons'
 import { useT } from '../i18n'
 
 /**
- * ConnectButton — the connect focal point (P4-2 · "ULTRA sweep").
+ * ConnectButton — the connect focal point (P4-3 · "像素入侵 pixel invasion").
  *
- * A chamfered-rectangle (对角切角) glass button. Connecting plays a left→right
- * light sweep modelled on Claude Code's "ultra mode" toggle: a white-hot glint
- * races across the button while the energized coral fill wipes in left→right
- * behind it (a clip-path transition); once live, a slower shimmer keeps flowing
- * L→R across both the fill and the label text. Disconnecting drains the fill.
+ * A chamfered-rectangle (对角切角) glass button whose connect arc is a coral wave
+ * invading left→right in blocky pixel columns (藏蓝 navy structure → 珊瑚橙 coral
+ * live). While the core is coming up the wave advances gradually — slow at first,
+ * accelerating — under a repeating scan wave (扫描波); the rim pulses navy→coral as
+ * energy builds. The instant the tunnel actually lands, the fill *rushes* the last
+ * stretch to full (最后的迅速) as a white-hot glint races across. Once live, a soft
+ * shimmer keeps flowing L→R across the fill and the label. Disconnecting drains.
  *
- * It's all CSS — the component only toggles two classes:
- *   .on        energized state (drives the fill wipe + sustained shimmer + glow)
- *   .igniting  transient, ~760ms — fires the one-shot activation glint + settle
+ * The animation is driven off REAL state, not optimism, so the phases map 1:1 to
+ * the connect lifecycle. It's all CSS — the component only toggles classes:
+ *   .connecting  busy && !on — the pixel-invasion scan (indeterminate advance)
+ *   .on          energized — full fill + sustained shimmer + breathing glow
+ *   .disconnecting busy && on — draining back to ready
+ *   .igniting    transient, ~720ms — the completion rush glint, fired on off→on
  *
- * The resting look is prop-driven (on / busy), so a failed connect just wipes
- * back to the ready state. Honours prefers-reduced-motion (no sweep, plain swap).
+ * Honours prefers-reduced-motion (handled in CSS: no scan/steps, plain swap).
  */
 
-const IGNITE_MS = 760
+const IGNITE_MS = 720
 
 export function ConnectButton(props: {
   on: boolean
@@ -31,6 +35,7 @@ export function ConnectButton(props: {
 
   const [igniting, setIgniting] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const prevOn = useRef(on)
   const reduced = useRef(
     typeof window !== 'undefined' &&
       !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -43,19 +48,23 @@ export function ConnectButton(props: {
     []
   )
 
-  const handleClick = useCallback((): void => {
-    if (igniting) return
-    onClick()
-    // The activation glint only reads on the off→on sweep; disconnect just drains.
-    if (!reduced && !on) {
+  // Fire the completion rush the moment the tunnel genuinely lands (off→on), so
+  // the glint marks a real connect — a failed attempt just drains back to ready.
+  useEffect(() => {
+    if (!prevOn.current && on && !reduced) {
       setIgniting(true)
       if (timerRef.current) clearTimeout(timerRef.current)
       timerRef.current = setTimeout(() => setIgniting(false), IGNITE_MS)
     }
-  }, [igniting, on, reduced, onClick])
+    prevOn.current = on
+  }, [on, reduced])
 
-  // Optimistically energize the moment the sweep fires, so the fill wipes in
-  // under the glint; if the connect fails, `on` stays false and it wipes back.
+  const handleClick = useCallback((): void => {
+    onClick()
+  }, [onClick])
+
+  const connecting = busy && !on // pixel-invasion scan advancing
+  const disconnecting = busy && on // draining back to ready
   const energized = on || igniting
   const label = energized
     ? t('dash.btnConnected')
@@ -63,7 +72,13 @@ export function ConnectButton(props: {
       ? t('dash.btnConnecting')
       : t('dash.btnConnect')
 
-  const cls = ['connect-btn', energized ? 'on' : '', igniting ? 'igniting' : '']
+  const cls = [
+    'connect-btn',
+    energized ? 'on' : '',
+    connecting ? 'connecting' : '',
+    disconnecting ? 'disconnecting' : '',
+    igniting ? 'igniting' : ''
+  ]
     .filter(Boolean)
     .join(' ')
 
@@ -71,14 +86,16 @@ export function ConnectButton(props: {
     <button
       type="button"
       className={cls}
-      disabled={busy && !igniting}
+      disabled={busy}
       onClick={handleClick}
       aria-pressed={on}
+      aria-busy={connecting}
       aria-label={label}
     >
       <span className="cbtn-plate" aria-hidden />
       <span className="cbtn-face">
         <span className="cbtn-fill" aria-hidden />
+        <span className="cbtn-scan" aria-hidden />
         <span className="cbtn-shimmer" aria-hidden />
         <span className="cbtn-glint" aria-hidden />
         <span className="cbtn-content">
